@@ -1,0 +1,37 @@
+services:
+  rr-php-fpm:
+    build:
+      context: ./.docker/dev
+      dockerfile: php-fpm/Dockerfile
+    volumes:
+      - './app:/var/www/app:rw'
+    environment:
+      PHP_IDE_CONFIG: "serverName=road"
+      XDEBUG_CONFIG: "remote_host=host.docker.internal"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: sh -c "bin/rr serve --config=.rr.yaml"
+    networks:
+      - road-local
+  rr-nginx:
+    build:
+      context: ./.docker/dev
+      dockerfile: nginx/Dockerfile
+    volumes:
+      - './app:/var/www/app:rw'
+    ports:
+      - 85:80
+    depends_on:
+      - rr-php-fpm
+    networks:
+      - road-local
+networks:
+  road-local:
+    name: road-local
+    driver: bridge
+    driver_opts:
+      com.docker.network.driver.mtu: 1440
+    ipam:
+      driver: default
+      config:
+        - subnet: 192.168.222.0/26
