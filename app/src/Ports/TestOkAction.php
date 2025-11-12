@@ -9,10 +9,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-class ClientProductController extends AbstractController
+class TestOkAction extends AbstractController
 {
     #[Route('/test', name: self::class, methods: ['GET'])]
-    public function clientProducts(): Response
+    public function __invoke(): Response
     {
         return JsonResponse::fromJsonString('{"key": "value"}')->setSharedMaxAge(300);
     }
